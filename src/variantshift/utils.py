@@ -62,12 +62,17 @@ def parse_overrides(items: list[str] | None) -> dict:
 
 
 def pick_precision(device: str) -> str:
-    """'bf16' when the GPU supports it (A100/L4), 'fp16' fallback (V100/T4), else 'fp32'."""
+    """'bf16' only on GPUs with native bf16 tensor cores (compute capability >= 8: A100, L4, H100);
+    'fp16' (+GradScaler) on older GPUs such as the T4 (7.5) or V100 (7.0); 'fp32' on CPU.
+
+    Do NOT rely on torch.cuda.is_bf16_supported() alone: recent PyTorch returns True on a T4 because it
+    counts *emulated* bf16, which is several times slower than fp16 there (found on a real T4 probe)."""
     import torch
 
     if device != "cuda" or not torch.cuda.is_available():
         return "fp32"
-    return "bf16" if torch.cuda.is_bf16_supported() else "fp16"
+    major, _ = torch.cuda.get_device_capability()
+    return "bf16" if major >= 8 and torch.cuda.is_bf16_supported() else "fp16"
 
 
 def get_device() -> str:

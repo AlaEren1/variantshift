@@ -168,3 +168,15 @@ def test_method_reaching_no_level_is_reported_explicitly_not_dropped():
     df = pd.DataFrame(dict(label=np.array([0, 1] * 50), cluster=np.arange(100) % 10))
     r = acmg.evaluate_levels(df, np.array(["none"] * 100, dtype=object), n_boot=10)
     assert list(r["level"]) == ["none_reached"] and r["n"].iloc[0] == 0 and not r["meets_nominal"].iloc[0]
+
+
+@pytest.mark.parametrize("capability,expected", [((7, 0), "fp16"), ((7, 5), "fp16"), ((8, 0), "bf16"), ((8, 9), "bf16")])
+def test_pick_precision_uses_native_bf16_only(monkeypatch, capability, expected):
+    """T4 (7.5) reports is_bf16_supported()==True via emulation; it must still get fp16."""
+    from variantshift.utils import pick_precision
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda *a, **k: capability)
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda *a, **k: True)
+    assert pick_precision("cuda") == expected
+    assert pick_precision("cpu") == "fp32"
