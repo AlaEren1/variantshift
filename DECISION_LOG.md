@@ -87,3 +87,23 @@ Chronological. Entries state what was decided, why, and what was *measured* vs a
   Found + fixed: a method reaching no level silently produced no rows -> now an explicit `none_reached` row.
 - Final pre-handoff state: 49 pytest tests (see last run), CLI smoke OK. NOT verified anywhere: the MMseqs2 install/run on Colab,
   bf16/fp16 behaviour, real VRAM/time, the notebook itself, requirements on Colab's Python.
+
+## 2026-12-08 — first real GPU measurements on Colab Pro (probe_cost.py; NOT results)
+- **Colab CPU validation (free):** pip install OK on Colab Python 3.13; **49 pytest tests passed (93 s)**; `apt install mmseqs2`
+  works (15-6f452+ds-2); MMseqs2 split on the full data: **1,840 clusters for 2,525 proteins, 1,059 proteins in multi-protein
+  clusters, largest cluster = 3.1% of variants** (k-mer fallback merged only 47). The 12-minute tiny-model smoke cell was skipped there
+  (it checks nothing the local smoke did not, apart from MMseqs2, which the split check covered).
+- **Bug found by the T4 probe:** `pick_precision` chose bf16 on a T4 because `torch.cuda.is_bf16_supported()` is True for
+  *emulated* bf16 (13 GB VRAM, very slow). Fixed: bf16 only for compute capability >= 8; regression test added. T4 now uses fp16.
+- **T4 (fp16, 1 LoRA fold x 1 epoch, full data, batch_windows=2):** epoch 416 s, 112 variants/s, fold overhead 48 s, peak VRAM 5.5 GB,
+  train loss finite (0.300). Zero-shot ESM-2-650M, 1,022-token context: 0.248 s/position (300 positions, includes model load) ->
+  ~3.8 h for the 54,681 mask positions. Extrapolated full job: ~21.6 h neural (3 epochs, frozen-head counted at LoRA cost, upper bound)
+  + ~5 h zero-shot = **~27 h -> rejected** (longer than a session).
+- **L4 (bf16, 600-protein subset, batch_windows=4):** 218 variants/s (1.95x T4), 0.117 s/position zero-shot-650M (2.1x), peak VRAM 10.2 GB.
+  Extrapolated full job at 3 epochs ~11 h neural + ~2.5 h zero-shot = ~13.6 h; at 2 epochs ~9.5 h.
+- **Live Colab accounting (resource panel, measured):** 194.34 compute units available after ~0.7 units spent in total;
+  **L4 usage rate = 2.73 units/hour**. T4 and A100 rates were not read. Estimated L4 full run: ~26 units (2 epochs) to ~34 units (3 epochs).
+- **Decision (user rule: start at T4, step up one rung only if needed):** T4 infeasible -> **L4**. A100 not needed and not measured.
+  **Budget deviation:** `train.epochs=2` instead of the pre-registered 3, to fit one session (~9.5 h); logged as a limitation.
+- The probe's validation AUROCs (~0.91 after one epoch on a small validation slice) are NOT reported as results: they come from a
+  1-epoch timing run and a ~10% cluster slice used only for epoch selection.
