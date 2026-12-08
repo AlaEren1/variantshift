@@ -1,0 +1,15 @@
+# Exact pins only for the API-critical libraries, verified by the local test-suite
+# (Python 3.14.6, CPU torch 2.15.0). Numeric libraries use lower bounds so that Colab's preinstalled
+# numpy/pandas/torch are not force-reinstalled. The full tested environment is requirements.lock.txt.
+# Do NOT `pip install torch` on Colab (it ships a CUDA build). If a pin cannot be satisfied on Colab,
+# relax only that pin, re-run `pytest`, and record the change in DECISION_LOG.md.
+transformers==5.27.0
+peft==0.22.0
+scikit-learn>=1.5
+pandas>=2.2
+numpy>=1.26
+PyYAML>=6.0
+matplotlib>=3.8
+biopython>=1.83
+pytest>=8.0
+# torch>=2.4 (preinstalled on Colab)

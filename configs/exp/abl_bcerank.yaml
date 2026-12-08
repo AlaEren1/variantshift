@@ -1,0 +1,4 @@
+exp: abl_bcerank
+description: "ablation: LoRA + BCE + rank"
+seeds_override: [0]
+train: {loss: "bce+rank"}

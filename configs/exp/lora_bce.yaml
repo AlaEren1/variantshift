@@ -1,0 +1,4 @@
+exp: lora_bce
+description: "B5 vanilla LoRA, BCE (tests H2)"
+seeds_override: null
+train: {loss: bce}

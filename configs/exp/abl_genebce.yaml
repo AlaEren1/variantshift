@@ -1,0 +1,4 @@
+exp: abl_genebce
+description: "ablation: LoRA + gene-balanced BCE"
+seeds_override: [0]
+train: {loss: gene_bce}

@@ -1,0 +1,5 @@
+exp: frozen_head
+description: "B4 frozen backbone + learned head, rank loss"
+seeds_override: null
+model: {freeze_backbone: true}
+train: {loss: rank}

@@ -1,0 +1,15 @@
+# Local CPU/small-GPU smoke test: tiny ESM-2 (8M), 60 proteins, 1 epoch. Never used for results.
+seeds: [0]
+n_folds: 3
+data: {max_proteins: 60, max_tokens: 256}   # 256 keeps CPU RAM low; the 1022 default exhausted memory on a 7.8 GB machine
+model:
+  backbone: facebook/esm2_t6_8M_UR50D
+  lora: {r: 4, alpha: 8, dropout: 0.0}
+train: {epochs: 1, batch_windows: 2, eval_batch_windows: 4, num_workers: 0}
+baselines:
+  zero_shot_models: {esm2_8M: facebook/esm2_t6_8M_UR50D}
+  zero_shot_use: [esm2_8M]
+  zero_shot_context: 128
+  zero_shot_batch: 8
+  wt_embedding_backbone: facebook/esm2_t6_8M_UR50D
+eval: {n_boot: 50, acmg: {n_boot: 20, window: 60}}

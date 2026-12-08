@@ -1,0 +1,4 @@
+exp: lora_rank
+description: "M proposed: LoRA + within-protein rank loss (H3)"
+seeds_override: null
+train: {loss: rank}

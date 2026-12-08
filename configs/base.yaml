@@ -1,0 +1,47 @@
+# Base config. Presets (configs/{smoke,l4_24gb,a100_40gb}.yaml) and experiments (configs/exp/*.yaml)
+# are merged on top, left to right, by scripts/*.py --config a.yaml b.yaml
+seeds: [0, 1, 2]          # a seed changes BOTH the fold assignment and the initialisation
+n_folds: 5
+paths:
+  raw_dir: data/raw
+  splits: data/splits.json
+data:
+  max_tokens: 1022        # ESM-2 context minus <cls>/<eos>
+  max_proteins: null      # smoke tests only; must stay null for reported results
+cluster:
+  method: kmer            # kmer (CPU, close homologs) | mmseqs (Colab, 30% identity)
+  k: 5
+  min_containment: 0.5
+  mmseqs_min_seq_id: 0.3
+model:
+  backbone: facebook/esm2_t30_150M_UR50D
+  freeze_backbone: false
+  lora: {r: 16, alpha: 32, dropout: 0.05}
+  head: {aa_dim: 32, mlp_dim: 256, dropout: 0.1, use_llr: true, use_hidden: true}
+train:
+  epochs: 3
+  batch_windows: 4
+  eval_batch_windows: 8
+  grad_accum: 1
+  lr_lora: 2.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  loss: rank              # bce | gene_bce | rank | bce+rank
+  rank_weight: 1.0
+  val_frac: 0.1           # cluster-level slice of TRAIN used only for epoch selection
+  num_workers: 2
+baselines:
+  zero_shot_models:
+    esm2_35M: facebook/esm2_t12_35M_UR50D
+    esm2_150M: facebook/esm2_t30_150M_UR50D
+    esm2_650M: facebook/esm2_t33_650M_UR50D
+  zero_shot_use: [esm2_35M, esm2_150M, esm2_650M]   # lists REPLACE on merge (dicts merge), so presets can select
+  zero_shot_context: 1022  # residues of context per masked position; lower (e.g. 512) to cut cost ~2x on L4
+  zero_shot_batch: 16
+  wt_embedding_backbone: facebook/esm2_t30_150M_UR50D
+eval:
+  n_boot: 1000
+  min_per_class: 3
+  acmg: {n_boot: 200, window: 300}

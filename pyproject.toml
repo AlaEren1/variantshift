@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "variantshift"
+version = "0.1.0"
+description = "Leave-cluster-out evaluation of LoRA-tuned protein language models for missense pathogenicity, with ACMG evidence-strength transfer."
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: needs a model download (tiny ESM-2) and takes a few seconds"]

@@ -1,0 +1,5 @@
+exp: abl_nollr
+description: "ablation: LoRA + rank, no LLR feature"
+seeds_override: [0]
+train: {loss: rank}
+model: {head: {use_llr: false}}

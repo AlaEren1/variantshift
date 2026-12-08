@@ -1,0 +1,3 @@
+# NVIDIA L4 (24 GB, bf16). Smaller batches; if the full grid exceeds the time budget lower train.epochs.
+train: {batch_windows: 4, eval_batch_windows: 8, num_workers: 2}
+baselines: {zero_shot_batch: 16}
