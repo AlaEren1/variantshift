@@ -34,7 +34,7 @@ def main(results: Path, assets: Path) -> None:
                 fmt="s", color=OKABE[1], label="within-gene AUROC (mean over genes)", capsize=2)
     ax.axvline(0.5, color="grey", ls=":", lw=1)
     ax.set_yticks(y, t["label"]); ax.set_xlabel("AUROC on held-out homology clusters (95% cluster-bootstrap CI)")
-    ax.legend(loc="lower right", frameon=False); ax.set_title("Pooled vs within-gene discrimination")
+    ax.legend(loc="upper left", frameon=False); ax.set_title("Pooled vs within-gene discrimination")
     fig.tight_layout(); fig.savefig(assets / "fig1_pooled_vs_within.png", dpi=200); plt.close(fig)
 
     # 2. paired differences
@@ -65,7 +65,8 @@ def main(results: Path, assets: Path) -> None:
                 lim = [min(s["nominal_lr"].min(), s["observed_lr"].min()) * 0.5, max(s["nominal_lr"].max(), s["hi"].max()) * 2]
                 ax.plot(lim, lim, color="grey", ls="--", lw=1); ax.set_xscale("log"); ax.set_yscale("log")
                 ax.set_title(LABELS.get(m, m)); ax.set_xlabel("nominal LR+ (Pejaver Table 1)"); ax.set_ylabel("observed LR+, unseen clusters")
-            fig.tight_layout(); fig.savefig(assets / "fig3_acmg_transfer.png", dpi=200); plt.close(fig)
+            fig.text(0.5, 0.005, "PP3 levels (nominal LR+ > 1) should sit on or above the dashed line; BP4 levels (nominal LR+ < 1) on or below it. Both mean the evidence was not over-claimed.", ha="center", fontsize=8, color="#444")
+            fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(assets / "fig3_acmg_transfer.png", dpi=200); plt.close(fig)
 
 
 if __name__ == "__main__":

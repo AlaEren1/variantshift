@@ -1,0 +1,22 @@
+{
+ "python": "3.13.16",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.27.0",
+ "sklearn": "1.6.1",
+ "n_variants": 62727,
+ "n_clusters": 1840,
+ "cluster_method": "mmseqs",
+ "n_boot": 500,
+ "methods": [
+  "abl_genebce",
+  "abl_nollr",
+  "gbm_feats_only",
+  "gbm_llr_feats",
+  "lora_bce",
+  "lora_rank",
+  "null_prior",
+  "wt_only",
+  "zeroshot_esm2_150M"
+ ],
+ "zero_shot_reference": "zeroshot_esm2_150M"
+}

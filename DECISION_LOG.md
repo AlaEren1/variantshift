@@ -125,3 +125,18 @@ Chronological. Entries state what was decided, why, and what was *measured* vs a
 - Honest costs of the reduction: 1 epoch may under-train; 3-fold trains on less data; no 650M/35M baselines; no frozen-head baseline.
   All listed in RESEARCH_PROPOSAL.md section 12 and the README so no reader can mistake this for the full plan.
 - Verified: 4 new config tests; baseline stage run through the real CLI with lean settings on the smoke subset (exit 0).
+
+## 2026-12-08/09 — the lean run: execution log and outcome
+- **Launch problems solved autonomously (user delegated all decisions):**
+  1. Drive: Colab's Drive-mount needs a Google pop-up; Chrome blocked pop-ups (same cause as the GitHub-authorisation error at the start), so the cell hung.
+     Decision: no Drive. Run detached from the VM terminal, take results out as a browser download of a small zip, release the GPU afterwards.
+     Accepted risk: a VM loss would cost ~5 units. It did not happen; the browser link dropped once (page showed "Connecting"), the VM and job were unaffected.
+  2. First launch failed in seconds: `set: pipefail: invalid option name` = **CRLF line endings** in `run_all.sh` (a Python rewrite on Windows).
+     Fixed at the root: LF normalisation of 37 files, `.gitattributes`, LF-writing packager, 2 regression tests. Relaunch worked.
+  3. GPU choice: L4 unavailable x3 and A100 x1 (Colab silently falls back to a T4) -> ran on T4 standard RAM (1.32 u/h) with the lean plan.
+- **Run:** Tesla T4, fp16, MMseqs2 (apt `mmseqs2 15-6f452+ds-2`); stages: download 37 s, baselines 2,488 s, neural 10,688 s, evaluate 1,091 s, figures 3 s =
+  **3.97 h**; compute units 194.31 -> 188.82 (**~5.5 units** for the run, ~6.2 for the whole project incl. probes and failed attempts). Exit code 0.
+  Results downloaded (14,627,890 bytes, size verified), GPU runtime deleted (0 active sessions).
+- **Findings:** see README and RESEARCH_PROPOSAL.md section 13: H1 supported, H2 directionally supported, H3 falsified, H4 falsified on this benchmark.
+- **No further iterations** (rationale in section 13). Pooled AUROC is fold-wise throughout; `pooled_auroc_concat` kept as a caveated column.
+- **Figure fixes before publishing:** legend moved off the B1 row; ACMG figure annotated with the PP3-above / BP4-below reading rule.
