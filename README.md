@@ -47,6 +47,12 @@ Any of these may turn out false; that is a valid outcome.
   the paper's text; supplement unread; no gnomAD set, so the window rule differs). It is a re-implementation,
   **not** a reproduction of their calibration.
 
+## What is actually run: the *lean* configuration
+Compute was limited (Colab Pro, ~195 units, T4-class GPU), so the executed version is `configs/lean.yaml`: **3-fold** grouped CV x 3 seeds,
+**1 epoch** of LoRA fine-tuning, zero-shot baseline with **ESM-2 150M only**, two ablations on one seed, no frozen-backbone baseline.
+Hypotheses and the split are unchanged; the deviations and their consequences are tabulated in `RESEARCH_PROPOSAL.md` section 12.
+Under-trained models and the missing 650M baseline are limitations, not hidden choices.
+
 ## Results
 
 *Pending — to be filled from `results/main_table.csv`, `results/paired_diffs.csv`,
@@ -63,9 +69,9 @@ pip install -r requirements.txt && pip install -e .
 python -m pytest -q
 ```
 
-Colab Pro (1-click): open `notebooks/run_colab_pro.ipynb`, choose a GPU runtime, run the cells in order
+Colab Pro (lean run, T4, ~4.5 h): open `notebooks/run_colab_pro.ipynb`, choose a GPU runtime, run the cells in order
 (mount Drive → get code → install → pytest → smoke → full run → download `results/` + `assets/`).
-Equivalent CLI: `bash scripts/run_all.sh <output_dir_on_drive> a100_40gb` (or `l4_24gb`).
+Equivalent CLI: `bash scripts/run_all.sh <output_dir_on_drive> t4_16gb+lean` (full plan: `a100_40gb` or `l4_24gb`, no `+lean`).
 Everything is resumable after a disconnect.
 
 ## Limitations (known before any result exists)

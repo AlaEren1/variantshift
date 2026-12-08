@@ -2,6 +2,7 @@
 # are merged on top, left to right, by scripts/*.py --config a.yaml b.yaml
 seeds: [0, 1, 2]          # a seed changes BOTH the fold assignment and the initialisation
 n_folds: 5
+experiments: null                # which neural experiments run_ablations.py runs (null = built-in full list)
 paths:
   raw_dir: data/raw
   splits: data/splits.json

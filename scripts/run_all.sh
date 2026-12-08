@@ -3,7 +3,7 @@
 # interrupted folds resume from last.pt, the zero-shot pass resumes from partial.npz. A cached artifact whose
 # config no longer matches is REFUSED (change the config -> use a fresh output directory).
 #
-#   bash scripts/run_all.sh <output_dir> <preset: a100_40gb|l4_24gb|smoke> [extra --set overrides...]
+#   bash scripts/run_all.sh <output_dir> <preset[+preset]: a100_40gb|l4_24gb|t4_16gb|smoke, + lean> [extra --set overrides...]
 #   e.g. bash scripts/run_all.sh /content/drive/MyDrive/variantshift_runs a100_40gb
 #
 # Env:  CLUSTER=auto|mmseqs|kmer   (auto: mmseqs if installed, else k-mer with a loud warning)
@@ -28,7 +28,9 @@ if [ "$CLUSTER" = "auto" ]; then
 fi
 RUN="$OUT/$CLUSTER"
 mkdir -p "$RUN"
-CFG=(configs/base.yaml "configs/${PRESET}.yaml")
+CFG=(configs/base.yaml)
+IFS='+' read -ra _PRESETS <<< "$PRESET"   # e.g. t4_16gb+lean = GPU preset + lean preset
+for _p in "${_PRESETS[@]}"; do CFG+=("configs/${_p}.yaml"); done
 SET=(--set "cluster.method=$CLUSTER" "${EXTRA[@]}")
 echo "cluster method: $CLUSTER | run dir: $RUN | preset: $PRESET"
 

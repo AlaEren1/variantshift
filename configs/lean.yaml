@@ -1,0 +1,10 @@
+# LEAN RUN (~4.5 h on a T4, ~6 compute units). Same hypotheses H1-H4 and the same homology-cluster split as the full plan,
+# with a smaller compute envelope. Every deviation from RESEARCH_PROPOSAL.md is listed in its 'Lean run' section and in the README.
+n_folds: 3                       # 3-fold grouped CV (full plan: 5) -> ~half the training passes per seed
+seeds: [0, 1, 2]                 # still 3 seeds (seed changes fold assignment AND initialisation)
+experiments: [lora_bce, lora_rank, abl_genebce, abl_nollr]   # no frozen_head / abl_bcerank in the lean run
+train: {epochs: 1}               # full plan: 3 (budget choice; all LoRA variants get the SAME budget)
+baselines:
+  zero_shot_use: [esm2_150M]     # no 650M (3.8 h on a T4) and no 35M; 150M = the fine-tuned backbone, so the comparison is like-for-like
+  gbm_small: true                # 4-config GBM grid instead of 16 (CPU time bills GPU hours)
+eval: {n_boot: 500, acmg: {n_boot: 100, window: 300}}

@@ -197,3 +197,24 @@ tokens at ~30 windows/s); 650M ≈ 4–5× that.
 - L4 (24 GB) is slower than A100; the L4 preset lowers batch size and may need `--max_epochs 2` to stay in budget.
 - k-mer homology clustering is weaker than MMseqs2 (Section 5).
 - Python 3.14 locally vs Colab's Python: requirements are pinned for Colab's interpreter, not the local one.
+
+
+## 12. Lean run (the plan that is actually executed) — amendment of 2026-12-08
+
+**Why.** After measuring real T4 speeds (5-fold x 3 seeds x 3 epochs x 6 experiments ~ 27 h; 650M zero-shot alone ~ 3.8 h) and finding
+L4/A100 unavailable, the project owner asked for a version that finishes in about 4-5 h. The hypotheses H1-H4, the data, the
+MMseqs2 cluster split, the metrics and the falsification rules are **unchanged**. Only the compute envelope shrinks
+(`configs/lean.yaml`, `scripts/run_all.sh <out> t4_16gb+lean`):
+
+| Item | Full plan | Lean run | Consequence |
+|---|---|---|---|
+| CV | 5-fold, 3 seeds | **3-fold**, 3 seeds | each model trains on ~67% (not 80%) of the clusters; wider CIs |
+| Fine-tuning | 3 epochs | **1 epoch** (identical budget for every LoRA variant) | models may be under-trained; H2/H3 comparisons are at equal, small budget |
+| Zero-shot baseline | ESM-2 35M / 150M / 650M | **150M only** (the fine-tuned backbone) | no scale curve; the strongest zero-shot model (650M) is NOT evaluated |
+| Neural experiments | lora_bce, lora_rank, frozen_head + 3 ablations | **lora_bce, lora_rank** (3 seeds) + **abl_genebce, abl_nollr** (seed 0) | no frozen-backbone baseline (B4), no BCE+rank ablation |
+| GBM grid | 16 configs | 4 configs | slightly less tuned tabular baseline |
+| k-mer sensitivity re-run of H1 | yes | skipped | H1 is reported under MMseqs2 only |
+
+Estimated cost (from measured T4 throughput of 112 variants/s and 0.248 s/position for the 650M model; the 150M zero-shot time is
+extrapolated, not measured): ~2.1 h LoRA main + ~1.1 h zero-shot + ~0.7 h ablations + ~0.6 h baselines/evaluation = **~4.5 h, ~6 compute
+units at 1.32 units/h**. The full plan remains documented above but is **not executed**.

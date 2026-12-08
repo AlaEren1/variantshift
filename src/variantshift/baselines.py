@@ -158,6 +158,10 @@ def _inner_group_folds(proteins: np.ndarray, cluster_of: dict, k: int, seed: int
     return [(np.where(f != i)[0], np.where(f == i)[0]) for i in range(k)]
 
 
+SMALL_GBM_GRID = [dict(learning_rate=0.1, max_leaf_nodes=ml, l2_regularization=1.0, max_iter=it)
+                  for ml in (8, 24) for it in (150, 300)]
+
+
 def fit_predict_gbm(X_tr: pd.DataFrame, y_tr: np.ndarray, prot_tr: np.ndarray, X_te: pd.DataFrame,
                     cluster_of: dict, seed: int, grid: list[dict] | None = None) -> np.ndarray:
     """HistGradientBoosting with a small hyper-parameter grid chosen by inner *grouped-by-cluster* CV

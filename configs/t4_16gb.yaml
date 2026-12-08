@@ -1,0 +1,3 @@
+# NVIDIA T4 (16 GB, fp16 + GradScaler; bf16 is emulated on a T4 and is NOT used). Measured: 5.5 GB peak at batch_windows=2.
+train: {batch_windows: 2, eval_batch_windows: 4, num_workers: 2}
+baselines: {zero_shot_batch: 8}

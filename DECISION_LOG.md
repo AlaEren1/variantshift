@@ -115,3 +115,13 @@ Chronological. Entries state what was decided, why, and what was *measured* vs a
 - Measured live rates (Colab resource panel): **L4 High-RAM 2.73 u/h, T4 High-RAM 2.17 u/h, T4 standard 1.32 u/h.** A100 not read.
   Cost per job therefore favours L4 (2x T4 speed for 1.26x the High-RAM T4 rate), but standard-RAM T4 is the cheapest per hour:
   ~19-20 h x 1.32 = ~26 units at epochs=2 (two sessions), similar cost to L4 (~26 units, ~10 h) with twice the wall time.
+
+## 2026-12-08 — scope decision: LEAN run on a T4 (user request: ~4-5 h, still repo-worthy)
+- The user asked for a simpler version finishing in 4-5 h instead of ~20-27 h. Chosen: keep the same project/code/split and shrink only the
+  compute envelope (`configs/lean.yaml`, `configs/t4_16gb.yaml`; `run_all.sh ... t4_16gb+lean`). Rejected: starting a different project
+  (would discard the tested pipeline and the measured numbers).
+- Cost model (T4 measured: 112 variants/s; k-fold data passes per method-seed = k-1 full passes): 5-fold x 2 epochs ~ 15 h for the main pair
+  vs 3-fold x 1 epoch ~ 2.1 h. 650M zero-shot (3.8 h) replaced by 150M (~1.1 h, extrapolated). Total ~4.5 h ~ 6 units at 1.32 u/h.
+- Honest costs of the reduction: 1 epoch may under-train; 3-fold trains on less data; no 650M/35M baselines; no frozen-head baseline.
+  All listed in RESEARCH_PROPOSAL.md section 12 and the README so no reader can mistake this for the full plan.
+- Verified: 4 new config tests; baseline stage run through the real CLI with lean settings on the smoke subset (exit 0).

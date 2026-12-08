@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from _common import base_parser, get_cfg, get_splits, load_data
-from variantshift.baselines import build_features, fit_predict_gbm, fit_predict_wt_only, wt_embeddings, zero_shot_llr
+from variantshift.baselines import SMALL_GBM_GRID, build_features, fit_predict_gbm, fit_predict_wt_only, wt_embeddings, zero_shot_llr
 from variantshift.splits import get_split
 from variantshift.utils import check_fingerprint, config_fingerprint, get_device, pick_precision, vram_stats
 
@@ -39,6 +39,7 @@ if __name__ == "__main__":
     device = get_device()
     precision = pick_precision(device)
     llrs: dict[str, pd.DataFrame] = {}
+    GRID = SMALL_GBM_GRID if cfg["baselines"].get("gbm_small") else None
 
     # ---- B2: zero-shot masked-marginal LLR (fold-independent, so one pass over all variants)
     if not args.skip_zero_shot:
@@ -97,11 +98,11 @@ if __name__ == "__main__":
             d3 = out_root / "gbm_llr_feats" / f"seed{seed}" / f"fold{fold}"  # B3: LLR + classical features
             if llrs and not (d3 / "preds.csv").exists():
                 t3 = time.time()
-                save_preds(d3, meta(fit_predict_gbm(feats[tr_mask], y[tr_mask], prot[tr_mask], feats[te_mask], cluster_of, seed)))
+                save_preds(d3, meta(fit_predict_gbm(feats[tr_mask], y[tr_mask], prot[tr_mask], feats[te_mask], cluster_of, seed, GRID)))
                 write_cost(d3 / "COST.json", time.time() - t3)
             d3b = out_root / "gbm_feats_only" / f"seed{seed}" / f"fold{fold}"  # B3 without any PLM feature
             if not (d3b / "preds.csv").exists():
                 cols = [c for c in feats.columns if not c.startswith("llr_")]
                 save_preds(d3b, meta(fit_predict_gbm(feats.loc[tr_mask, cols], y[tr_mask], prot[tr_mask],
-                                                     feats.loc[te_mask, cols], cluster_of, seed)))
+                                                     feats.loc[te_mask, cols], cluster_of, seed, GRID)))
             print(f"baselines seed={seed} fold={fold} done", flush=True)
