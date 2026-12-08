@@ -23,5 +23,10 @@ if __name__ == "__main__":
     files = [p for p in sorted(ROOT.rglob("*")) if p.is_file() and keep(p) and p != dest]
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
         for p in files:
-            z.write(p, Path("variantshift_repo") / p.relative_to(ROOT))
+            data = p.read_bytes()
+            if p.suffix in {".sh", ".py", ".yaml", ".yml", ".md", ".txt", ".toml", ".json", ".ipynb"}:
+                data = data.replace(b"
+", b"
+")  # Linux (Colab) rejects CRLF in shell scripts
+            z.writestr(str(Path("variantshift_repo") / p.relative_to(ROOT)).replace("\\", "/"), data)
     print(f"{len(files)} files -> {dest} ({dest.stat().st_size / 1e6:.2f} MB)")
