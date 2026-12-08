@@ -107,3 +107,11 @@ Chronological. Entries state what was decided, why, and what was *measured* vs a
   **Budget deviation:** `train.epochs=2` instead of the pre-registered 3, to fit one session (~9.5 h); logged as a limitation.
 - The probe's validation AUROCs (~0.91 after one epoch on a small validation slice) are NOT reported as results: they come from a
   1-epoch timing run and a ~10% cluster slice used only for epoch selection.
+
+## 2026-12-08 (evening) — GPU availability on the launch attempt
+- Tried to connect an L4 twice and an A100 once; Colab reported "The selected GPU type was not available" and silently attached a
+  **T4** each time (L4 attempts: T4 High-RAM; A100 attempt: standard-RAM T4). Every fallback runtime was deleted immediately; the long
+  run was NOT started on a fallback GPU. Final state: 0 active sessions, 194.31 compute units available (~0.7 spent in total so far).
+- Measured live rates (Colab resource panel): **L4 High-RAM 2.73 u/h, T4 High-RAM 2.17 u/h, T4 standard 1.32 u/h.** A100 not read.
+  Cost per job therefore favours L4 (2x T4 speed for 1.26x the High-RAM T4 rate), but standard-RAM T4 is the cheapest per hour:
+  ~19-20 h x 1.32 = ~26 units at epochs=2 (two sessions), similar cost to L4 (~26 units, ~10 h) with twice the wall time.
