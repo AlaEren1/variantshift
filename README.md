@@ -196,3 +196,9 @@ numbers and figures above · `DECISION_LOG.md` · `RESEARCH_PROPOSAL.md` (pre-re
 
 ESM-2: Lin et al., *Science* 2023. ProteinGym: Notin et al., NeurIPS 2023. LoRA: Hu et al., 2021. MMseqs2: Steinegger & Söding, *Nat. Biotechnol.* 2017.
 PP3/BP4 calibration: Pejaver et al., *Am. J. Hum. Genet.* 109:2163 (2022).
+
+## License
+
+MIT (see [`LICENSE`](LICENSE)). The raw ProteinGym/ClinVar tables are not included; `scripts/download_data.py` fetches them from their
+original sources and they carry their own terms. The `v0.1-lean-run` release archive contains per-variant model scores together with the
+protein accession and the ClinVar-derived label, i.e. derived data: check the upstream terms before reusing it.
